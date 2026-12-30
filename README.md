@@ -1,6 +1,6 @@
 # Student Management API
 
-A RESTful student management API built with **FastAPI, PostgreSQL, SQLAlchemy, and Alembic**. The project is being developed as part of an SRE/DevOps learning journey, with the application as the starting point for future containerization, deployment, automation, and observability work.
+A RESTful Student Management API built with **FastAPI, PostgreSQL, SQLAlchemy, and Alembic**. This project is being developed as part of an SRE/DevOps learning journey, focusing on application development, database management, containerization, automation, and reliable local development workflows.
 
 ## Current Features
 
@@ -9,13 +9,16 @@ A RESTful student management API built with **FastAPI, PostgreSQL, SQLAlchemy, a
 - Retrieve a student by ID.
 - Update a student's details.
 - Delete a student record.
-- Validate request and response data with Pydantic.
+- Validate request and response data using Pydantic.
 - Persist student records in PostgreSQL through SQLAlchemy ORM.
-- Keep database connection settings in an environment variable loaded from `.env`.
-- Manage database schema changes with Alembic (migration setup is present; see the database migration note below).
+- Manage database schema changes using Alembic migrations.
+- Configure database connections through environment variables.
 - Log application events and errors.
 - Check API and database availability through a health-check endpoint.
 - Test API endpoints using Pytest and FastAPI's test client.
+- Run the application and PostgreSQL using Docker Compose.
+- Persist database data using Docker named volumes.
+- Automate application setup using GNU Make.
 
 ## Tech Stack
 
@@ -26,11 +29,13 @@ A RESTful student management API built with **FastAPI, PostgreSQL, SQLAlchemy, a
 | PostgreSQL | Relational database |
 | SQLAlchemy | ORM and database access |
 | Pydantic | Request and response validation |
-| Alembic | Database migration tooling |
-| Uvicorn | ASGI development server |
+| Alembic | Database schema migrations |
+| Uvicorn | ASGI application server |
 | Pytest | Automated testing |
-| SQLite | Isolated database used by the automated tests |
-
+| SQLite | Isolated database for automated tests |
+| Docker | Application containerization |
+| Docker Compose | Multi-container application management |
+| GNU Make | Task automation |
 
 ## Project Structure
 
@@ -38,102 +43,283 @@ A RESTful student management API built with **FastAPI, PostgreSQL, SQLAlchemy, a
 student-api/
 ├── app/
 │   ├── __init__.py
-│   ├── main.py          # FastAPI application and API endpoints
-│   ├── database.py      # Database engine, session, and dependency
-│   ├── models.py        # SQLAlchemy database models
-│   └── schemas.py       # Pydantic request/response schemas
+│   ├── main.py
+│   ├── database.py
+│   ├── models.py
+│   └── schemas.py
 ├── migrations/
-│   ├── versions/        # Alembic migration scripts
+│   ├── versions/
 │   ├── env.py
 │   └── script.py.mako
 ├── tests/
-│   ├── conftest.py      # Test database and client fixtures
-│   └── test_students.py # API tests
-├── .env                 # Local environment variables (not committed)
+│   ├── __init__.py
+│   ├── conftest.py
+│   └── test_students.py
+├── .env
+├── .dockerignore
 ├── .gitignore
 ├── alembic.ini
-└── requirements.txt
+├── Dockerfile
+├── docker-compose.yml
+├── Makefile
+├── requirements.txt
+└── README.md
 ```
 
-## Prerequisites
+# Milestone 2: REST API and Database
 
-- Python 3.10 or a compatible newer Python version.
-- PostgreSQL.
-- Git.
+## Application Development
 
-## Local Development Setup
+Developed a RESTful API using FastAPI with the following CRUD operations:
 
-1. Clone the repository:
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/students` | Create a student |
+| GET | `/api/v1/students` | Retrieve all students |
+| GET | `/api/v1/students/{student_id}` | Retrieve a student by ID |
+| PUT | `/api/v1/students/{student_id}` | Update student details |
+| DELETE | `/api/v1/students/{student_id}` | Delete a student |
+| GET | `/healthcheck` | Check API and database health |
 
-   ```bash
-   git clone https://github.com/Hardik-sh-devops/student-management-api.git
-   cd student-management-api
-   ```
+## Database Integration
 
-2. Create and activate a virtual environment:
+- Integrated PostgreSQL as the application database.
+- Used SQLAlchemy ORM to interact with database tables.
+- Created a Student model containing ID, name, age, and email.
+- Used Pydantic schemas for request and response validation.
+- Configured database connections through environment variables.
 
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
+## Database Migrations
 
-   On Windows PowerShell, activate it with:
+- Initialized Alembic for database schema management.
+- Configured Alembic to use SQLAlchemy metadata.
+- Created an initial migration to generate the `students` table.
+- Used `alembic upgrade head` to apply database migrations.
 
-   ```powershell
-   .\venv\Scripts\Activate.ps1
-   ```
+For a fresh database, run:
 
-3. Install dependencies:
+```bash
+alembic upgrade head
+```
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+## Logging and Health Checks
 
-4. Create a PostgreSQL database named `student_db` (or choose another name and use it in the connection string).
+- Configured Python application logging.
+- Added logs for important API operations and errors.
+- Implemented a health-check endpoint that verifies database connectivity.
 
-5. Create a `.env` file in the project root. Add your own PostgreSQL connection string; do not commit this file:
+## Automated Testing
 
-   ```env
-   DATABASE_URL=postgresql://<username>:<password>@localhost:5432/student_db
-   ```
+- Used Pytest for API testing.
+- Used FastAPI dependency overrides for test database isolation.
+- Used an in-memory SQLite database for automated tests.
+- Covered CRUD operations and not-found scenarios.
 
-6. Start the development server from the project root:
-
-   ```bash
-   uvicorn app.main:app --reload
-   ```
-
-7. Open the interactive API documentation:
-
-   - Swagger UI: <http://127.0.0.1:8000/docs>
-   - ReDoc: <http://127.0.0.1:8000/redoc>
-   - Health check: <http://127.0.0.1:8000/healthcheck>
-
-### Database migration note
-
-Alembic has been initialized and migration autogeneration has been configured. The current initial migration was generated after the `students` table already existed in the development database, so that migration is empty. As a result, it does not yet create the table in a brand-new database. The initial migration needs to be made reproducible before `alembic upgrade head` can be documented as the complete fresh-database setup step.
-
-## Running Tests
-
-Run the test suite from the project root:
+Run tests:
 
 ```bash
 pytest -v
 ```
 
-The tests use an isolated in-memory SQLite database through a FastAPI dependency override, rather than modifying the development PostgreSQL database. The current suite covers successful CRUD operations and not-found cases.
+# Milestone 3: Dockerization and One-Click Local Setup
+
+## Dockerization
+
+Containerized the FastAPI application using Docker.
+
+Implemented:
+
+- Multi-stage Dockerfile with separate builder and runtime stages.
+- Python slim base image.
+- Runtime environment variable configuration.
+- Docker image versioning using semantic version tags.
+- `.dockerignore` to exclude unnecessary files and secrets.
+- Port exposure for the FastAPI application.
+
+Build an image manually:
+
+```bash
+docker build -t student-api:0.1.1 .
+```
+
+## Docker Compose Setup
+
+Implemented Docker Compose to manage the application and its dependent services.
+
+The setup contains three services:
+
+| Service | Responsibility |
+|---|---|
+| `db` | Runs PostgreSQL 14 |
+| `migrate` | Runs Alembic database migrations |
+| `api` | Runs the FastAPI application |
+
+### Database Configuration
+
+- PostgreSQL runs inside a Docker container.
+- A named Docker volume (`postgres_data`) persists database records.
+- A PostgreSQL health check verifies database readiness.
+- The API and migration services connect to PostgreSQL through the Compose service hostname `db`.
+- The database is mapped to host port `5432`.
+
+### Migration Service
+
+The migration service executes:
+
+```bash
+alembic upgrade head
+```
+
+It runs before the API starts, ensuring the database schema is prepared.
+
+### Environment Configuration
+
+Create a `.env` file in the project root:
+
+```env
+POSTGRES_PASSWORD=your_password
+```
+
+Docker Compose uses this variable to configure PostgreSQL and construct the API and migration database connection strings.
+
+**Security:** Never commit `.env` or expose database credentials in public repositories.
+
+## GNU Make and Automation
+
+Created a Makefile to simplify application management.
+
+### Available Make Commands
+
+| Command | Description |
+|---|---|
+| `make db-start` | Starts the PostgreSQL container |
+| `make db-migrate` | Executes Alembic database migrations |
+| `make build` | Builds API and migration images |
+| `make run` | Starts the database, runs migrations, and starts the API |
+| `make stop` | Stops Docker Compose services |
+
+### One-Command Application Startup
+
+Run:
+
+```bash
+make run
+```
+
+The command performs the following operations:
+
+1. Starts the PostgreSQL container.
+2. Builds the API and migration images.
+3. Waits for PostgreSQL to become healthy.
+4. Runs database migrations.
+5. Starts the FastAPI container.
+
+Stop the application:
+
+```bash
+make stop
+```
+
+Stopping the services does not delete the persistent PostgreSQL volume.
+
+## Access the Application
+
+Once the containers are running:
+
+- **Swagger UI:** http://localhost:8000/docs
+- **ReDoc:** http://localhost:8000/redoc
+- **Health Check:** http://localhost:8000/healthcheck
+
+Check container status:
+
+```bash
+docker compose ps
+```
+
+Check application logs:
+
+```bash
+docker compose logs api
+```
+
+Check database logs:
+
+```bash
+docker compose logs db
+```
+
+## Prerequisites
+
+For Docker-based development:
+
+- Docker Engine or Docker Desktop.
+- Docker Compose.
+- GNU Make.
+- Git.
+
+For local Python development:
+
+- Python 3.10 or a compatible newer version.
+- PostgreSQL.
+
+## Local Development Setup
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Hardik-sh-devops/student-management-api.git
+
+cd student-management-api
+```
+
+Create a virtual environment:
+
+```bash
+python3 -m venv venv
+```
+
+Activate it on Linux/WSL:
+
+```bash
+source venv/bin/activate
+```
+
+On Windows PowerShell:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Configure the database connection in `.env`:
+
+```env
+DATABASE_URL=postgresql://<username>:<password>@localhost:5432/student_db
+```
+
+For a fresh local database, apply migrations:
+
+```bash
+alembic upgrade head
+```
+
+Start the application:
+
+```bash
+uvicorn app.main:app --reload
+```
 
 ## Configuration and Security
 
-- Set the database connection string through `DATABASE_URL` in your local `.env` file.
-- `.env`, the virtual environment, and Python cache files are excluded through `.gitignore`.
-- Never commit database passwords, API keys, access tokens, or other secrets.
-
-## Project Status
-
-**Completed so far:** FastAPI CRUD endpoints, PostgreSQL integration, SQLAlchemy models, Pydantic schemas, Alembic initialization, application logging, database health check, and automated API tests.
-
-**Planned next:** Improve fresh-database migration setup, then extend the project with Docker, Kubernetes, CI/CD, infrastructure automation, monitoring, and logging/observability tooling.
+- Database connection details are managed through environment variables.
+- `.env` is excluded through `.gitignore` and `.dockerignore`.
+- Virtual environments and Python cache files are excluded from version control and Docker builds.
+- Database credentials and other secrets should never be committed to GitHub.
 
 ---
 
