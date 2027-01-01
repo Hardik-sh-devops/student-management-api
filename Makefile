@@ -26,12 +26,12 @@ stop:
 
 # Install CI dependencies
 ci-setup:
-	python -m pip install --upgrade pip
-	python -m pip install -r requirements-ci.txt
+	python3 -m pip install --upgrade pip
+	python3 -m pip install -r requirements-ci.txt
 
 # Build/check Python application
 build:
-	python -m compileall -q app/
+	python3 -m compileall -q app/
 
 # Run automated tests
 test:
