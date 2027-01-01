@@ -33,6 +33,7 @@ jobs:
       - name: Set up Python environment
         run: |
           python3 -m venv venv
+          source venv/bin/activate
           echo "$PWD/venv/bin" >> "$GITHUB_PATH"
           make ci-setup
 
