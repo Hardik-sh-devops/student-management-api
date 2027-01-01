@@ -1,12 +1,11 @@
 import logging
 
-from fastapi import FastAPI, Depends, HTTPException
-from sqlalchemy.orm import Session
+from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy import text
+from sqlalchemy.orm import Session
 
-from app.database import engine, Base, get_db
 from app import models, schemas
-
+from app.database import get_db
 
 logging.basicConfig(
     level=logging.INFO,
@@ -105,8 +104,6 @@ def delete_student(student_id: int, db: Session = Depends(get_db)):
     db.commit()
 
     logger.info("Student ID %s deleted successfully", student_id)
-
-    return None
 
 
 @app.get("/healthcheck")

@@ -1,17 +1,17 @@
 
-.PHONY: db-start db-migrate build run stop
+.PHONY: db-start db-migrate docker-build run stop ci-setup build test lint
 
 # Start PostgreSQL
 db-start:
 	docker compose up -d db
 
-# Build API and migration images
-build:
-	docker compose build api migrate
-
 # Run database migrations
 db-migrate:
 	docker compose run --rm migrate
+
+# Build Docker API and migration images
+docker-build:
+	docker compose build api migrate
 
 # Start everything in the correct order
 run:
@@ -24,3 +24,19 @@ run:
 stop:
 	docker compose down
 
+# Install CI dependencies
+ci-setup:
+	python -m pip install --upgrade pip
+	python -m pip install -r requirements-ci.txt
+
+# Build/check Python application
+build:
+	python -m compileall -q app/
+
+# Run automated tests
+test:
+	pytest -v
+
+# Perform Python code linting
+lint:
+	ruff check app/
