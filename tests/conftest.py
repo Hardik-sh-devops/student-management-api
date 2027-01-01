@@ -1,3 +1,5 @@
+import os
+
 import pytest
 
 from sqlalchemy import create_engine
@@ -10,6 +12,7 @@ from app.main import app
 from app.database import Base, get_db
 
 
+os.environ["DATABASE_URL"] = "sqlite://"
 SQLALCHEMY_DATABASE_URL = "sqlite://"
 
 engine = create_engine(
