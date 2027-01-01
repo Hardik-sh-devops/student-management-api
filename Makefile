@@ -35,7 +35,7 @@ build:
 
 # Run automated tests
 test:
-	pytest -v
+	python3 -m pytest -v
 
 # Perform Python code linting
 lint:
